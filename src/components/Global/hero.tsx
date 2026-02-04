@@ -1,16 +1,51 @@
-import { getTranslations } from "next-intl/server";
-import Container from "./Container";
-import Logo from "@/utils/Logo";
+"use client"
 
-export default async function Hero() {
-  const t = await getTranslations("HomePage");
+import { usePathname } from "@/i18n/navigation";
+import { useTranslations, useLocale } from "next-intl";
+import Scene from "../Scene/Scene";
+import Container from "./Container";
+
+// Define color schemes for different modes
+const COLOR_SCHEMES = {
+  forex: {
+    spotlight: "#4ae79e",
+    candlestick: "#4ae79e"
+  },
+  futures: {
+    spotlight: "#ffd23f",  // Orange/red spotlight for Futures mode
+    candlestick: "#ffd23f"  // Golden yellow candlesticks for Futures mode
+  }
+} as const;
+
+export default function Hero() {
+  const pathname = usePathname();
+  const isFutures = pathname.startsWith("/futures");
+  const t = useTranslations("HomePage");
+  const locale = useLocale();
+
+  // Select colors based on current route
+  const currentColors = isFutures ? COLOR_SCHEMES.futures : COLOR_SCHEMES.forex;
+
+  // Mirror the scene for Arabic (RTL) language
+  const isArabic = locale === "ar";
+
   return (
     <div
       id="top"
       className="bg-primary h-screen overflow-hidden rounded-b-[50px]"
     >
       <div className="pt-8 flex justify-center  bg-background h-[calc(100vh-260px)] md:h-[calc(100vh-420px)] relative">
-        <div className="absolute w-full h-screen top-0 flex justify-center items-center flex-col gap-5 z-10  pt-30">
+        {/* Scene Layer */}
+        <div className="absolute w-full h-screen top-0 flex justify-center items-center flex-col gap-5 z-10">
+          <Scene
+            spotlightColor={currentColors.spotlight}
+            candlestickColor={currentColors.candlestick}
+            mirror={isArabic}
+          />
+        </div>
+
+        {/* Text Content Layer - Positioned over the Scene */}
+        <div className="absolute w-full bottom-0 flex justify-center items-center z-20">
           <Container className="flex flex-col-reverse lg:flex-row justify-between items-center w-full gap-5 gap-x-10">
             <h1 className="font-bold text-3xl lg:text-4xl xl:text-5xl max-w-[900px] lg:leading-normal text-center lg:text-start uppercase">
               {t("heroTitle.title1")}
@@ -18,9 +53,7 @@ export default async function Hero() {
             </h1>
 
             <div className="mx-auto">
-              <div className="aspect-8/9 h-45 md:h-[220px] lg:h-[280px]  xl:h-[303px] relative">
-                <Logo />
-              </div>
+
             </div>
           </Container>
         </div>

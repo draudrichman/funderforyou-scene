@@ -32,13 +32,13 @@ export default function FirmTable({
     },
     {
       label: t("firm"),
-      field: "title",
+      field: "title_mobile",
       hideSort: true,
       className: "table-cell md:hidden",
     },
     {
       label: t("name"),
-      field: "title",
+      field: "name",
       hideSort: !!shortVersion,
       className: "table-cell md:hidden",
     },

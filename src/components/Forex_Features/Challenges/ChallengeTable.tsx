@@ -154,13 +154,13 @@ export default function ChallengeTable({
     },
     {
       label: t("firm"),
-      field: "title",
+      field: "title_mobile",
       hideSort: true,
       className: "table-cell md:hidden",
     },
     {
       label: t("name"),
-      field: "title",
+      field: "name",
       className: "table-cell md:hidden",
     },
     { label: t("accountSize"), field: "accountSize" },
