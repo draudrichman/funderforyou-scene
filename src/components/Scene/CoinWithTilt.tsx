@@ -24,9 +24,9 @@ export default function Coin(props: JSX.IntrinsicElements['group']) {
                 >
                     <meshStandardMaterial
                         color="#ffffff"
-                        metalness={1}       // Fully metallic
+                        metalness={0.8}       // Fully metallic
                         roughness={0.05}    // Polished silver
-                        envMapIntensity={2} // Strong reflections
+                        envMapIntensity={0} // Strong reflections
                     />
                 </mesh>
             </group>
