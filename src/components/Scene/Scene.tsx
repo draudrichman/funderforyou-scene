@@ -67,9 +67,14 @@ export default function Scene({
   candlestickColor = "#4ae79e",
   mirror = false
 }: SceneProps) {
+  // Mobile positioning controls - adjust these to move the scene on phone screens (2D CSS positioning)
+  const mobileOffsetX = -150  // Negative = move left, Positive = move right (in pixels)
+  const mobileOffsetY = 200 // Negative = move up, Positive = move down (in pixels)
+
   // Responsive scaling based on screen size with smooth transitions
   const [scale, setScale] = useState(1)
   const [cameraZ, setCameraZ] = useState(8)
+  const [scenePosition, setScenePosition] = useState<[number, number, number]>([0, 0, 0])
 
   useEffect(() => {
     const handleResize = () => {
@@ -94,6 +99,14 @@ export default function Scene({
 
       setScale(smoothScale)
       setCameraZ(smoothCameraZ)
+
+      // Apply mobile offsets as 3D position only on mobile screens (width < 768px)
+      if (width < 768) {
+        // Convert pixel offsets to 3D units (divide by 100 for reasonable scale)
+        setScenePosition([mobileOffsetX / 100, mobileOffsetY / 100, 0])
+      } else {
+        setScenePosition([0, 0, 0])
+      }
     }
 
     // Initial check
@@ -137,14 +150,19 @@ export default function Scene({
   )
 
   return (
-    <Canvas className="h-full w-full block" gl={{ antialias: false }}>
+    <Canvas
+      className="h-full w-full block"
+      gl={{ antialias: false }}
+    >
       <PerspectiveCamera makeDefault position={[0, 0, cameraZ]} fov={35} />
       <Environment preset="night" environmentIntensity={0.3} />
 
       {/* <ambientLight intensity={0.2} /> */}
 
-      {/* Scene Content - Only one version shown */}
-      <SceneContent />
+      {/* Scene Content - Wrapped in group for mobile positioning */}
+      <group position={scenePosition}>
+        <SceneContent />
+      </group>
 
       <EffectComposer enableNormalPass={false}>
         <Bloom luminanceThreshold={1} mipmapBlur intensity={0.8} />
